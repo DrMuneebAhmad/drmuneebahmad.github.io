@@ -23,7 +23,8 @@ h1,h2{font-family:Hahmlet,Georgia,serif;font-weight:600;line-height:1.12;text-wr
 h2{font-size:clamp(30px,4vw,42px)}h3{font-size:18px;font-weight:600;line-height:1.4}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #d9886a;outline-offset:3px}
-.band{padding:clamp(48px,7vw,88px) max(5vw,18px)}.in{max-width:1160px;margin:auto}
+.band{padding:clamp(48px,7vw,88px) max(5vw,18px)}.in{max-width:1160px;margin:auto;position:relative;z-index:1}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .soft{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -222,14 +223,15 @@ mark{background:var(--mark);color:var(--ink);font-weight:500;padding:1px 6px;bor
 
 <style>
 #contact{background:var(--cont)}#contact .two li{border-color:#7f8f9166}#contact .two ul{margin:0}#contact .lead{margin-top:16px;max-width:30em}
-footer{background:var(--cont);padding:18px max(5vw,18px) 28px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer{background:var(--cont);padding:18px max(5vw,18px) 28px;font-size:15px}footer select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:6px 8px;margin-left:6px;min-height:36px}footer .in{align-items:center;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 </style>
 <section class="band" id="contact"><div class="in two">
 <div><h2 data-ko="연락처">Contact</h2><p class="lead" data-ko="공동 연구와 새로운 연구 기회에 대해 언제든지 연락 주세요.">Open to research collaboration and new opportunities. Based in Gumi, South Korea.</p></div>
 <ul><li><b data-ko="이메일">Email</b><a href="mailto:muneeb.ahmad@kumoh.ac.kr">muneeb.ahmad@kumoh.ac.kr</a></li><li><b>LinkedIn</b><a href="https://www.linkedin.com/in/muneeb-ahmad-aa5654a4/">muneeb-ahmad</a></li><li><b>Google Scholar</b><a href="https://scholar.google.com/citations?user=xyrc8cYAAAAJ&amp;hl=en">Muneeb Ahmad</a></li><li><b>ResearchGate</b><a href="https://www.researchgate.net/profile/Muneeb-Ahmad-9">Muneeb-Ahmad-9</a></li><li><b>ORCID</b><a href="https://orcid.org/0000-0002-7681-8699">0000-0002-7681-8699</a></li><li><b>Web of Science</b><a href="https://www.webofscience.com/wos/author/record/AAE-8600-2020">AAE-8600-2020</a></li><li><b>Scopus</b><a href="https://www.scopus.com/authid/detail.uri?authorId=57214109149">57214109149</a></li><li><b>GitHub</b><a href="https://github.com/DrMuneebAhmad">DrMuneebAhmad</a></li></ul>
 </div></section>
 </main>
-<footer><div class="in"><span>© 2026 Muneeb Ahmad</span><a href="#top" data-ko="맨 위로">Back to top</a></div></footer>
+<canvas id="sky" aria-hidden="true"></canvas>
+<footer><div class="in"><span>© 2026 Muneeb Ahmad</span><label for="season"><span data-ko="계절 효과">Season effect</span> <select id="season"><option value="auto" data-ko="자동">Auto</option><option value="winter" data-ko="겨울">Winter</option><option value="spring" data-ko="봄">Spring</option><option value="summer" data-ko="여름">Summer</option><option value="autumn" data-ko="가을">Autumn</option><option value="off" data-ko="끄기">Off</option></select></label><a href="#top" data-ko="맨 위로">Back to top</a></div></footer>
 
 <script>
 {
@@ -332,6 +334,42 @@ const draw=t=>{
 draw(6);
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let seen=true;const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe($('scene'));
   const tick=t=>{if(seen)draw(6+t/1000);requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+
+// Seasonal background: follows the month on the visitor's own computer. Drawn behind the text.
+const sky=$('sky'),cx2=sky.getContext('2d'),pick=$('season');
+const auto=()=>['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][new Date().getMonth()];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let bits=[],sprites=[],W=0,H=0,now='off',last=0,raf=0,dim=1;
+const sprite=(s,f)=>{const c=document.createElement('canvas');c.width=c.height=s*2;const g=c.getContext('2d');g.scale(2,2);g.translate(s/2,s/2);f(g);return c};
+const shapes={
+  winter:d=>{const c=d?'#ffffff':'#8fa9ba';return [sprite(16,g=>{const r=g.createRadialGradient(0,0,0,0,0,7);r.addColorStop(0,c);r.addColorStop(.45,c+'cc');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(-8,-8,16,16)}),
+    sprite(24,g=>{g.strokeStyle=c;g.lineWidth=1.300;g.lineCap='round';for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-10);g.moveTo(0,-6);g.lineTo(-3,-8.500);g.moveTo(0,-6);g.lineTo(3,-8.500);g.stroke()}})]},
+  spring:d=>[['#f7bfd0','#e88fab'],['#fbd7e1','#f0a5bb']].map(([a,b])=>sprite(24,g=>{const r=g.createLinearGradient(0,-10,0,10);r.addColorStop(0,a);r.addColorStop(1,d?a:b);g.fillStyle=r;g.beginPath();g.moveTo(0,10);g.bezierCurveTo(-10,4,-9,-7,-3,-10);g.lineTo(0,-7);g.lineTo(3,-10);g.bezierCurveTo(9,-7,10,4,0,10);g.fill()})),
+  summer:d=>{const c=d?'#ffe08a':'#eeb63c',l=d?'#e6f4ef':'#7d9a94';return [sprite(28,g=>{const r=g.createRadialGradient(0,0,0,0,0,13);r.addColorStop(0,c);r.addColorStop(.18,c+'dd');r.addColorStop(.4,c+'44');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(-14,-14,28,28)}),
+    sprite(28,g=>{g.strokeStyle=l;g.lineWidth=.9;g.lineCap='round';g.beginPath();g.moveTo(0,11);g.lineTo(0,0);for(let i=-4;i<=4;i++){g.moveTo(0,0);g.lineTo(Math.sin(i*.3)*11,-Math.cos(i*.3)*11)}g.stroke();g.fillStyle=l;g.beginPath();g.ellipse(0,11,1.200,2.300,0,0,7);g.fill()})]},
+  autumn:d=>[...['#f0c23c','#e2a52a'].map(c=>sprite(28,g=>{g.fillStyle=c;g.beginPath();g.moveTo(0,5);g.quadraticCurveTo(-9,1,-12,-5);g.quadraticCurveTo(-7,-12,-1,-10);g.lineTo(0,-5);g.lineTo(1,-10);g.quadraticCurveTo(7,-12,12,-5);g.quadraticCurveTo(9,1,0,5);g.fill();g.strokeStyle=c;g.lineWidth=1.400;g.beginPath();g.moveTo(0,4);g.quadraticCurveTo(1,9,3,12);g.stroke()})),
+    sprite(26,g=>{g.fillStyle='#d1743a';g.beginPath();g.moveTo(0,-11);g.quadraticCurveTo(9,-3,0,9);g.quadraticCurveTo(-9,-3,0,-11);g.fill();g.strokeStyle='#a9552a';g.lineWidth=1;g.beginPath();g.moveTo(0,-8);g.lineTo(0,12);g.stroke()})]};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const make=any=>{const s=now,k=Math.random();const p={x:rnd(-20,W+20),y:any?rnd(0,H):-30,a:rnd(0,7),w:rnd(.4,1.200),z:rnd(.55,1),r:rnd(0,7),i:0};
+  if(s==='winter')Object.assign(p,{i:k<.24?1:0,vy:rnd(16,38),sw:14,vr:.3,o:rnd(.45,.9)});
+  if(s==='spring')Object.assign(p,{i:k<.5?0:1,vy:rnd(18,36),vx:rnd(6,20),sw:26,vr:.9,o:rnd(.5,.85),flip:1,z:rnd(.45,.85)});
+  if(s==='summer')Object.assign(p,{i:k<.26?1:0,vy:-rnd(5,14),vx:rnd(2,9),sw:16,vr:.12,o:rnd(.45,.9),glow:k>=.26});
+  if(s==='autumn')Object.assign(p,{i:k<.45?0:k<.8?1:2,vy:rnd(20,40),vx:rnd(3,14),sw:30,vr:.8,o:rnd(.45,.8),flip:1,z:rnd(.5,.9)});
+  if(s==='summer'&&!any)p.y=H+30;return p};
+const paint=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;cx2.clearRect(0,0,W,H);
+  bits.forEach((p,n)=>{p.y+=p.vy*dt;p.x+=(p.vx||0)*dt;p.a+=p.w*dt;p.r+=p.vr*dt;if(p.y>H+32||p.y<-34||p.x>W+60)bits[n]=p=make(0);
+    const im=sprites[p.i],s=im.width/2*p.z;cx2.save();cx2.translate(p.x+Math.sin(p.a)*p.sw,p.y);cx2.rotate(now==='summer'?Math.sin(p.r)*.4:p.r);if(p.flip)cx2.scale(.25+.75*Math.abs(Math.cos(p.a*1.300)),1);
+    cx2.globalAlpha=p.o*dim*(p.glow?.35+.65*Math.abs(Math.sin(p.a*1.100)):1);cx2.drawImage(im,-s/2,-s/2,s,s);cx2.restore()})};
+const loop=t=>{paint(t);raf=requestAnimationFrame(loop)};
+const size=()=>{const q=Math.min(devicePixelRatio||1,1.500);W=innerWidth;H=innerHeight;sky.width=W*q;sky.height=H*q;cx2.setTransform(q,0,0,q,0,0)};
+const season=()=>{cancelAnimationFrame(raf);now=pick.value==='auto'?auto():pick.value;size();bits=[];if(now==='off')return;
+  dim=isDark()?.68:1;sprites=shapes[now](isDark());const n=Math.max(14,Math.min(58,Math.round(W*H/24000)));bits=Array.from({length:n},()=>make(1));last=0;if(still)paint(0);else raf=requestAnimationFrame(loop)};
+pick.value=get('season')==='off'?'off':'auto';
+pick.onchange=()=>{put('season',pick.value==='off'?'off':'auto');season()};
+const skin=()=>{if(now!=='off'){dim=isDark()?.68:1;sprites=shapes[now](isDark());if(still)paint(0)}};
+new MutationObserver(skin).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',skin);
+let sw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==sw||Math.abs(innerHeight-H)>120){sw=innerWidth;season()}});
+season();
 }
 </script>
 </body>
