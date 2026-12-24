@@ -88,18 +88,17 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .shell{display:grid;grid-template-columns:232px minmax(0,1fr)}
 aside{position:sticky;top:0;height:100vh;height:100dvh;z-index:4;background:var(--side);color:#f1f8f7;overflow-y:auto;scrollbar-width:none;padding:24px 22px}
 .tools{display:flex;flex-wrap:wrap;gap:16px 10px;margin-bottom:clamp(24px,4.500vh,40px)}
-.tools #fx{width:100%;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}#fx span{flex:1;white-space:nowrap}#fx i{flex:none;width:36px;height:20px;border-radius:10px;border:1.500px solid #ffffff99;position:relative;transition:background .2s}#fx i::after{content:"";position:absolute;top:2.500px;left:3px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s}#fx[aria-checked=true] i{background:#b4553a;border-color:#f0a283}#fx[aria-checked=true] i::after{transform:translateX(15px)}
 .tools button{height:44px;min-width:44px;border:1px solid #ffffff66;border-radius:8px;background:none;display:grid;place-items:center;padding:0 14px;font-size:15px}
 .tools button:hover{background:#ffffff1c}.tools svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}#theme{padding:0}
 .map{position:relative;padding:4px 0 4px 48px}
 .map svg{position:absolute;left:2px;top:4px;width:32px;height:100%;overflow:visible;fill:none;stroke-width:2.200;stroke-linejoin:round}
 .map a{display:block;text-decoration:none;padding:clamp(5px,1.350vh,13px) 0;font-size:17px;color:#d3e6e3}.map a:hover{color:#fff}.map a[aria-current]{color:#fff;font-weight:600}
 @media(max-width:980px){html{scroll-padding-top:62px}.shell{display:flex;flex-direction:column}aside{display:contents}
-.tools{order:1;background:var(--side);color:#f1f8f7;padding:12px 18px;margin:0;position:relative;z-index:2}.tools #fx{width:auto;margin-left:auto}
+.tools{order:1;background:var(--side);color:#f1f8f7;padding:12px 18px;margin:0;position:relative;z-index:2}
 .map{order:2;position:sticky;top:0;z-index:4;padding:4px 10px;background:var(--side);border-top:1px solid #ffffff33;display:flex;overflow-x:auto;scrollbar-width:none}.map svg{display:none}.map a{flex:none;padding:10px;font-size:15px}main{order:3}}
 </style>
 <div class="shell"><aside>
-<div class="tools"><button id="lang" lang="ko" aria-label="한국어로 보기">한국어</button><button id="theme" aria-label="Switch dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></button><button id="fx" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fxi"/></svg><span data-ko="계절 효과">Season effect</span><i aria-hidden="true"></i></button></div>
+<div class="tools"><button id="lang" lang="ko" aria-label="한국어로 보기">한국어</button><button id="theme" aria-label="Switch dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></button></div>
 <nav class="map" aria-label="Main"><svg id="trace" aria-hidden="true"><path id="tr0" stroke="#ffffff55"/><path id="tr1" stroke="#f0a283"/><circle id="tr2" r="6" fill="#f0a283"/></svg><a href="#highlights" data-ko="요약">Highlights</a><a href="#education" data-ko="학력">Education</a><a href="#career" data-ko="경력">Career</a><a href="#news" data-ko="소식">News</a><a href="#publications" data-ko="논문">Publications</a><a href="#patents" data-ko="특허">Patents</a><a href="#software" data-ko="소프트웨어">Software</a><a href="#projects" data-ko="연구과제">Projects</a><a href="#achievements" data-ko="성과">Achievements</a><a href="#certificates" data-ko="수료증">Certificates</a><a href="#contact" data-ko="연락처">Contact</a></nav>
 </aside>
 <style>
@@ -405,11 +404,7 @@ const size=()=>{const q=Math.min(devicePixelRatio||1,1.500);W=innerWidth;H=inner
 const season=()=>{cancelAnimationFrame(raf);now=pick.value==='auto'?auto():pick.value;size();bits=[];if(now==='off')return;
   dim=isDark()?.68:1;sprites=shapes[now](isDark());const n=Math.max(14,Math.min(58,Math.round(W*H/24000)));bits=Array.from({length:n},()=>make(1));last=0;if(still)paint(0);else raf=requestAnimationFrame(loop)};
 pick.value=get('season')==='off'?'off':'auto';
-// The switch in the side panel and the list at the foot of the page control the same thing
-let lastPick='auto';const fxIcon={winter:'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500',spring:'M12 21C4 16 5 7 9 4l3 3 3-3c4 3 5 12-3 17z',summer:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400',autumn:'M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8'};
-const fxNow=()=>{const v=pick.value;if(v!=='off')lastPick=v;$('fx').setAttribute('aria-checked',v!=='off');$('fxi').setAttribute('d',fxIcon[lastPick==='auto'?auto():lastPick]||fxIcon.winter)};fxNow();
-pick.onchange=()=>{put('season',pick.value==='off'?'off':'auto');fxNow();season()};
-$('fx').onclick=()=>{pick.value=pick.value==='off'?lastPick:'off';pick.onchange()};
+pick.onchange=()=>{put('season',pick.value==='off'?'off':'auto');season()};
 const skin=()=>{if(now!=='off'){dim=isDark()?.68:1;sprites=shapes[now](isDark());if(still)paint(0)}};
 new MutationObserver(skin).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',skin);
 let sw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==sw||Math.abs(innerHeight-H)>120){sw=innerWidth;season()}});
